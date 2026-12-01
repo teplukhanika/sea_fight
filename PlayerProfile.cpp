@@ -52,3 +52,49 @@ void PlayerProfile::displayProfile() const {
     if (inventory.empty()) cout << "  Інвентар порожній\n";
     for (const auto& kv : inventory) cout << "  - " << kv.first << ": " << kv.second << " шт.\n";
 }
+
+string PlayerProfile::serialize() const {
+    string items;
+    for (const auto& kv : inventory) {
+        if (!items.empty()) items += ",";
+        items += kv.first + ":" + to_string(kv.second);
+    }
+    return name + ";" + to_string(coins) + ";" + to_string(wins) + ";" +
+        to_string(losses) + ";" + rank + ";" + items;
+}
+
+bool PlayerProfile::deserialize(const string& line, PlayerProfile& out) {
+    vector<string> parts;
+    stringstream ss(line);
+    string token;
+    while (getline(ss, token, ';')) parts.push_back(token);
+    if (!line.empty() && line.back() == ';') parts.push_back("");
+    if (parts.size() < 5 || parts[0].empty()) return false;
+
+    PlayerProfile result(parts[0]);
+    try {
+        result.coins = stoi(parts[1]);
+        result.wins = stoi(parts[2]);
+        result.losses = stoi(parts[3]);
+    }
+    catch (...) {
+        return false;
+    }
+    result.rank = parts[4];
+
+    if (parts.size() >= 6 && !parts[5].empty()) {
+        stringstream is(parts[5]);
+        string entry;
+        while (getline(is, entry, ',')) {
+            size_t pos = entry.rfind(':');
+            if (pos == string::npos || pos == 0) continue;
+            try {
+                int qty = stoi(entry.substr(pos + 1));
+                if (qty > 0) result.inventory[entry.substr(0, pos)] = qty;
+            }
+            catch (...) {}
+        }
+    }
+    out = result;
+    return true;
+}

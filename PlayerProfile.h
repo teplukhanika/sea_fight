@@ -34,4 +34,7 @@ public:
     bool removeItem(const std::string& item, int qty = 1);
 
     void displayProfile() const;
+
+    std::string serialize() const;
+    static bool deserialize(const std::string& line, PlayerProfile& out);
 };
