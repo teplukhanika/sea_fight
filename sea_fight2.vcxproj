@@ -147,9 +147,7 @@
     <ClCompile Include="RegistrationManager.cpp" />
     <ClCompile Include="SeaMine.cpp" />
     <ClCompile Include="ship.cpp" />
-    <ClCompile Include="ShopItem.cpp" />
     <ClInclude Include="ITransactionCommand.h" />
-    <ClInclude Include="ShopItem.h" />
     <ClCompile Include="StoreManager.cpp" />
   </ItemGroup>
   <ItemGroup>
