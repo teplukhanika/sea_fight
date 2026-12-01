@@ -139,6 +139,7 @@
     <ClCompile Include="FieldManager.cpp" />
     <ClCompile Include="FleetPreset.cpp" />
     <ClCompile Include="GameModeManager.cpp" />
+    <ClCompile Include="ITransactionCommand.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="MoveRecord.cpp" />
     <ClCompile Include="Player.cpp" />
@@ -146,8 +147,7 @@
     <ClCompile Include="RegistrationManager.cpp" />
     <ClCompile Include="SeaMine.cpp" />
     <ClCompile Include="ship.cpp" />
-    <ClCompile Include="ShopItem.cpp" />
-    <ClInclude Include="ShopItem.h" />
+    <ClInclude Include="ITransactionCommand.h" />
     <ClCompile Include="StoreManager.cpp" />
   </ItemGroup>
   <ItemGroup>

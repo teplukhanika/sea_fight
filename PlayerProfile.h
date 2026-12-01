@@ -1,10 +1,7 @@
 #pragma once
-#include <iostream>
 #include <string>
-#include <vector>
 #include <map>
-#include <iomanip>
-#include "ShopItem.h"
+
 
 using namespace std;
 
@@ -13,31 +10,31 @@ class FieldManager;
 class PlayerProfile {
 private:
     string name;
+    string rank;
     int coins;
     int wins;
     int losses;
-    std::vector<ShopItem*> inventory;
+    map<string, int> inventory;
 
 
 public:
-    PlayerProfile(const string& playerName = "Гість", int startCoins = 20, int w = 0, int l = 0);
-    PlayerProfile(const PlayerProfile& other);
-    PlayerProfile& operator=(const PlayerProfile& other);
-    ~PlayerProfile();
+    PlayerProfile(const string& playerName = "Гість");
 
     string getName() const;
     int getBalance() const;
     int getWins() const;
-    int getLosses() const;
 
     void recordWin();
     void recordLoss();
+
     bool spendCoins(int amount);
+    void refundCoins(int amount);
 
-    void addItem(ShopItem* item);
-    bool useItem(const std::string& itemName, FieldManager& ownField, FieldManager& enemyField, int x, int y);
+    void addItem(const std::string& item, int qty = 1);
+    bool removeItem(const std::string& item, int qty = 1);
 
-    string serialize() const;
+    void displayProfile() const;
+
+    std::string serialize() const;
     static bool deserialize(const std::string& line, PlayerProfile& out);
-    void display() const;
 };
