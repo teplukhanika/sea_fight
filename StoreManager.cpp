@@ -1,41 +1,49 @@
 #include "StoreManager.h"
 
 #include <iostream>
-#include <iomanip>
 
 StoreManager::StoreManager() {
-    catalog.push_back({ "Міна", 3, "Встановлює морську міну на власному полі" });
-    catalog.push_back({ "Радар", 5, "Сканує квадрат 3x3 на полі ворога" });
-    catalog.push_back({ "Ремкомплект", 6, "Відновлює 1 підбиту палубу корабля" });
-    catalog.push_back({ "Авіаудар", 8, "Залп по 3 клітинках у ряд" });
+    catalog["Міна"] = 3;
+    catalog["Радар"] = 5;
+    catalog["Ремкомплект"] = 6;
+    catalog["Авіаудар"] = 8;
 }
 
-void StoreManager::displayCatalog() const {
-    cout << "\n|______________________ МАГАЗИН СПЕЦЗАСОБІВ ______________________|" << endl;
-    for (size_t i = 0; i < catalog.size(); i++) {
-        cout << " " << i + 1 << ". " << left << setw(12) << catalog[i].name
-            << " | " << catalog[i].price << " монет | " << catalog[i].description << "\n";
-    }
-    cout << "|_________________________________________________________________|\n" << endl;
+StoreManager::~StoreManager() {
+    for (size_t i = 0; i < undoStack.size(); i++) delete undoStack[i];
+    for (size_t i = 0; i < redoStack.size(); i++) delete redoStack[i];
 }
 
-bool StoreManager::buyItem(PlayerProfile& player, const string& itemName) {
-    cout << "[Магазин] Запит на купівлю: '" << itemName << "' гравцем " << player.getName() << "..." << endl;
-
-    for (size_t i = 0; i < catalog.size(); i++) {
-        if (catalog[i].name == itemName) {
-            if (player.spendCoins(catalog[i].price)) {
-                player.addItemToInventory(itemName, 1);
-                cout << "[Магазин]: " << player.getName() << " придбав '" << itemName
-                    << "' за " << catalog[i].price << " монет (Залишок: " << player.getBalance() << ").\n";
-                return true;
-            }
-            else {
-                cout << "[Магазин]: Недостатньо монет для купівлі '" << itemName << "'!\n";
-                return false;
-            }
-        }
+void StoreManager::executeCommand(ITransactionCommand* cmd) {
+    if (cmd->execute()) {
+        undoStack.push_back(cmd);
+        for (size_t i = 0; i < redoStack.size(); i++) delete redoStack[i];
+        redoStack.clear();
     }
-    cout << "[Магазин]: Товар '" << itemName << "' не знайдено.\n";
-    return false;
+    else {
+        delete cmd;
+    }
+}
+
+void StoreManager::buyItem(PlayerProfile& player, const string& itemName) {
+    if (catalog.find(itemName) == catalog.end()) return;
+    executeCommand(new BuyItemCommand(player, itemName, catalog[itemName]));
+}
+
+void StoreManager::undoLastAction() {
+    if (!undoStack.empty()) {
+        ITransactionCommand* cmd = undoStack.back();
+        undoStack.pop_back();
+        cmd->undo();
+        redoStack.push_back(cmd);
+    }
+}
+
+void StoreManager::redoLastAction() {
+    if (!redoStack.empty()) {
+        ITransactionCommand* cmd = redoStack.back();
+        redoStack.pop_back();
+        cmd->execute();
+        undoStack.push_back(cmd);
+    }
 }

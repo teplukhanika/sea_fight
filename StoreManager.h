@@ -1,24 +1,26 @@
 #pragma once
 
 #include <string>
+#include <map>
 #include <vector>
+#include "ShopItem.h"
 #include "PlayerProfile.h"
+#include "ITransactionCommand.h"
 
 using namespace std;
 
-struct StoreItem {
-    string name;
-    int price;
-    string description;
-};
-
 class StoreManager {
 private:
-    vector<StoreItem> catalog;
+    map<string, int> catalog;
+    vector<ITransactionCommand*> undoStack;
+    vector<ITransactionCommand*> redoStack;
 
 public:
     StoreManager();
-
-    void displayCatalog() const;
-    bool buyItem(PlayerProfile& player, const string& itemName);
+    ~StoreManager();
+    
+    void executeCommand(ITransactionCommand* cmd);
+    void buyItem(PlayerProfile& player, const string& itemName);
+    void undoLastAction();
+    void redoLastAction();
 };

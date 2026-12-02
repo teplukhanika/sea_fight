@@ -38,6 +38,13 @@
       <Filter>Sourse Files</Filter>
     </ClCompile>
     <ClCompile Include="ShipFactory.cpp">
+    <ClCompile Include="AttackAction.cpp">
+      <Filter>Sourse Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Player.cpp">
+      <Filter>Sourse Files</Filter>
+    </ClCompile>
+    <ClCompile Include="ITransactionCommand.cpp">
       <Filter>Sourse Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -87,6 +94,13 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="ShipFactory.h">
+    <ClInclude Include="AttackAction.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Player.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="ITransactionCommand.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
