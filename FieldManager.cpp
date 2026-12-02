@@ -100,7 +100,11 @@ void FieldManager::autoPlaceFleet(const FleetPreset& preset, int seedOffset) {
 void FieldManager::deployFactoryFleet(int offset) {
     vector<Ship*> fleet = ShipFactory::createStandardFleet();
     int coords[5][3] = {
-  
+        { 1, (1 + offset) % 7, 1 },
+        { 5, (2 + offset) % 7, 1 },
+        { 2, (6 + offset) % 8, 1 },
+        { 0, (4 + offset) % 7, 1 },
+        { 8, (8 + offset) % 9, 1 }
     };
     for (size_t i = 0; i < fleet.size(); i++) {
         if (!placeShip(fleet[i], coords[i][0], coords[i][1], coords[i][2] == 1)) {
