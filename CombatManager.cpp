@@ -1,7 +1,17 @@
 #include "CombatManager.h"
-#include <iostream>
 
 CombatManager::CombatManager() : turnCounter(1) {}
+
+void CombatManager::notifyAll(const string& playerName, int x, int y, MapLayer layer, ShotResult result, const string& shipName) {
+    for (size_t i = 0; i < observers.size(); i++) {
+        observers[i]->onCombatEvent(turnCounter, playerName, x, y, layer, result, shipName);
+    }
+    turnCounter++;
+}
+
+void CombatManager::subscribe(ICombatObserver* obs) {
+    observers.push_back(obs);
+}
 
 void CombatManager::autoSurroundDestroyedShip(FieldManager& field, const Ship& ship) {
     vector<pair<int, int>> cells = ship.getOccupiedCells();
@@ -14,29 +24,37 @@ void CombatManager::autoSurroundDestroyedShip(FieldManager& field, const Ship& s
     }
 }
 
-ShotResult CombatManager::executeAttack(int playerId, AttackAction* attack, FieldManager& targetField, FieldManager* attackerField, int x, int y) {
-    cout << "\n[CombatManager]: Гравець " << playerId << " застосовує '" << attack->getAttackName()
-        << "' у (" << x << "," << y << ")...\n";
-    Ship* destroyedShip = nullptr;
-    int status = attack->execute(targetField, attackerField, x, y, &destroyedShip);
+ShotResult CombatManager::performAttack(const string& attackerName, AttackAction* attack,
+    FieldManager& targetField, FieldManager* attackerField,
+    int x, int y, MapLayer layer) {
+    Ship* destroyed = nullptr;
+    int st = attack->execute(targetField, attackerField, x, y, &destroyed);
 
-    ShotResult res = (status == 3) ? ShotResult::MINE_TRIGGERED :
-        (status == 2) ? ShotResult::DESTROYED :
-        (status == 1) ? ShotResult::HIT : ShotResult::MISS;
+    ShotResult res = (st == 3) ? ShotResult::MINE_TRIGGERED :
+        (st == 2) ? ShotResult::DESTROYED :
+        (st == 1) ? ShotResult::HIT : ShotResult::MISS;
 
-    history.push_back(MoveRecord(turnCounter++, playerId, x, y, attack->getAttackName(), res));
+    string dName = destroyed ? destroyed->getName() : "";
+    notifyAll(attackerName, x, y, layer, res, dName);
 
-    if (res == ShotResult::DESTROYED && destroyedShip != nullptr) {
-        autoSurroundDestroyedShip(targetField, *destroyedShip);
+    if (res == ShotResult::DESTROYED && destroyed != nullptr) {
+        autoSurroundDestroyedShip(targetField, *destroyed);
     }
     return res;
 }
 
-void CombatManager::printFilteredHistory(bool onlySuccessfulHits) const {
-    cout << "\n=== ЖУРНАЛ БОЮ (" << (onlySuccessfulHits ? "Тільки влучання/знищення" : "Усі ходи") << ") ===\n";
-    for (size_t i = 0; i < history.size(); i++) {
-        if (!onlySuccessfulHits || history[i].getResult() == ShotResult::HIT || history[i].getResult() == ShotResult::DESTROYED) {
-            cout << "  " << history[i].toString() << "\n";
-        }
+ShotResult CombatManager::performShot(const string& attackerName, FieldManager& targetField, FieldManager* attackerField,
+    int x, int y, MapLayer layer) {
+    if (layer == MapLayer::UNDERWATER) {
+        DepthChargeAttack atk;
+        return performAttack(attackerName, &atk, targetField, attackerField, x, y, layer);
+    }
+    else if (layer == MapLayer::AIR) {
+        AntiAirAttack atk;
+        return performAttack(attackerName, &atk, targetField, attackerField, x, y, layer);
+    }
+    else {
+        SingleShotAttack atk;
+        return performAttack(attackerName, &atk, targetField, attackerField, x, y, layer);
     }
 }
