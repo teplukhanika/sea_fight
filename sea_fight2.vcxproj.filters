@@ -52,6 +52,9 @@
     <ClCompile Include="BotController.cpp">
       <Filter>Sourse Files</Filter>
     </ClCompile>
+    <ClCompile Include="BattleshipGameEngine.cpp">
+      <Filter>Sourse Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="GameModeManager.h">
@@ -111,6 +114,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="BotController.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="BattleshipGameEngine.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
