@@ -135,6 +135,7 @@
   <ItemGroup>
     <ClCompile Include="AttackAction.cpp" />
     <ClCompile Include="BotAI.cpp" />
+    <ClCompile Include="BotController.cpp" />
     <ClCompile Include="CombatManager.cpp" />
     <ClCompile Include="FieldManager.cpp" />
     <ClCompile Include="FleetPreset.cpp" />
@@ -148,6 +149,7 @@
     <ClCompile Include="SeaMine.cpp" />
     <ClCompile Include="ship.cpp" />
     <ClCompile Include="ShopItem.cpp" />
+    <ClInclude Include="BotController.h" />
     <ClInclude Include="IBotStrategy.h" />
     <ClInclude Include="ShopItem.h" />
     <ClCompile Include="StoreManager.cpp" />
