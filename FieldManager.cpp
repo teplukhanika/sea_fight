@@ -96,6 +96,29 @@ void FieldManager::autoPlaceFleet(const FleetPreset& preset, int seedOffset) {
     cout << "[FieldManager]: Автоматично розставлено поліморфну ескадру '" << preset.getPresetName() << "'.\n";
 }
 
+//новий
+void FieldManager::deployFactoryFleet(int offset) {
+    vector<Ship*> fleet = ShipFactory::createStandardFleet();
+    int coords[5][3] = {
+        { 1, (1 + offset) % 7, 1 },
+        { 5, (2 + offset) % 7, 1 },
+        { 2, (6 + offset) % 8, 1 },
+        { 0, (4 + offset) % 7, 1 },
+        { 8, (8 + offset) % 9, 1 }
+    };
+    for (size_t i = 0; i < fleet.size(); i++) {
+        if (!placeShip(fleet[i], coords[i][0], coords[i][1], coords[i][2] == 1)) {
+            Ship* s = ShipFactory::createShip(static_cast<ShipType>(i));
+            bool done = false;
+            for (int y = 0; y < SIZE && !done; y++) {
+                for (int x = 0; x < SIZE && !done; x++) {
+                    done = placeShip(s, x, y, true);
+                }
+            }
+        }
+    }
+}
+
 bool FieldManager::placeMine(int x, int y, MapLayer layer) {
     int l = static_cast<int>(layer);
     if (!isInside(x, y) || grid[l][y][x] != '~') return false;
@@ -104,6 +127,19 @@ bool FieldManager::placeMine(int x, int y, MapLayer layer) {
     return true;
 }
 
+// новий
+void FieldManager::removeMine(int x, int y, MapLayer layer) {
+    int l = static_cast<int>(layer);
+    if (isInside(x, y) && grid[l][y][x] == 'M') {
+        grid[l][y][x] = '~';
+        for (size_t i = 0; i < mines.size(); i++) {
+            if (mines[i].getX() == x && mines[i].getY() == y && mines[i].getLayer() == layer) {
+                mines.erase(mines.begin() + i);
+                break;
+            }
+        }
+    }
+}
 bool FieldManager::tryShiftSingleCellShip(Ship* ship, int dx, int dy) {
     if (!ship->canMove()) return false;
     int l = static_cast<int>(ship->getLayer());

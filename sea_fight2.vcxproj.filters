@@ -37,6 +37,7 @@
     <ClCompile Include="RegistrationManager.cpp">
       <Filter>Sourse Files</Filter>
     </ClCompile>
+    <ClCompile Include="ShipFactory.cpp">
     <ClCompile Include="AttackAction.cpp">
       <Filter>Sourse Files</Filter>
     </ClCompile>
@@ -92,6 +93,7 @@
     <ClInclude Include="RegistrationManager.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="ShipFactory.h">
     <ClInclude Include="AttackAction.h">
       <Filter>Header Files</Filter>
     </ClInclude>

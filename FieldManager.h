@@ -3,6 +3,7 @@
 #include "Ship.h"
 #include "SeaMine.h"
 #include "FleetPreset.h"
+#include "ShipFactory.h"
 
 using namespace std;
 
@@ -25,6 +26,9 @@ public:
     bool placeShip(Ship* ship, int x, int y, bool isHorizontal);
     void autoPlaceFleet(const FleetPreset& preset, int seedOffset = 0);
     bool placeMine(int x, int y, MapLayer layer = MapLayer::WATER);
+
+    void deployFactoryFleet(int offset = 0);
+    void removeMine(int x, int y, MapLayer layer = MapLayer::WATER);
 
     bool tryShiftSingleCellShip(Ship* ship, int dx, int dy);
     void updateMovingShips();

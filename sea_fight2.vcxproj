@@ -147,6 +147,7 @@
     <ClCompile Include="RegistrationManager.cpp" />
     <ClCompile Include="SeaMine.cpp" />
     <ClCompile Include="ship.cpp" />
+    <ClCompile Include="ShipFactory.cpp" />
     <ClInclude Include="ITransactionCommand.h" />
     <ClCompile Include="StoreManager.cpp" />
   </ItemGroup>
@@ -164,6 +165,7 @@
     <ClInclude Include="RegistrationManager.h" />
     <ClInclude Include="SeaMine.h" />
     <ClInclude Include="ship.h" />
+    <ClInclude Include="ShipFactory.h" />
     <ClInclude Include="StoreManager.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
