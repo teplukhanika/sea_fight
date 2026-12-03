@@ -134,11 +134,14 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="AttackAction.cpp" />
+    <ClCompile Include="BattleshipGameEngine.cpp" />
     <ClCompile Include="BotAI.cpp" />
+    <ClCompile Include="BotController.cpp" />
     <ClCompile Include="CombatManager.cpp" />
     <ClCompile Include="FieldManager.cpp" />
     <ClCompile Include="FleetPreset.cpp" />
     <ClCompile Include="GameModeManager.cpp" />
+    <ClCompile Include="IBotStrategy.cpp" />
     <ClCompile Include="ICombatObserver.cpp" />
     <ClCompile Include="ITransactionCommand.cpp" />
     <ClCompile Include="main.cpp" />
@@ -149,6 +152,9 @@
     <ClCompile Include="SeaMine.cpp" />
     <ClCompile Include="ship.cpp" />
     <ClCompile Include="ShipFactory.cpp" />
+    <ClInclude Include="BattleshipGameEngine.h" />
+    <ClInclude Include="BotController.h" />
+    <ClInclude Include="IBotStrategy.h" />
     <ClInclude Include="ICombatObserver.h" />
     <ClInclude Include="ITransactionCommand.h" />
     <ClCompile Include="StoreManager.cpp" />

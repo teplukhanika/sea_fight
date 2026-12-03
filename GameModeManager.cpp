@@ -53,7 +53,7 @@ bool GameModeManager::executeNextTurn() {
     TurnDecision decision = atk->makeTurnDecision(&defaultArtillery);
     if (decision.attack == nullptr) decision.attack = &defaultArtillery;
 
-    ShotResult res = combat.executeAttack(playerId, decision.attack,
+    ShotResult res = combat.performAttack(atk->getName(), decision.attack,
         def->getField(), &atk->getField(),
         decision.x, decision.y);
 
