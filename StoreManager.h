@@ -3,7 +3,6 @@
 #include <string>
 #include <map>
 #include <vector>
-#include "ShopItem.h"
 #include "PlayerProfile.h"
 #include "ITransactionCommand.h"
 
