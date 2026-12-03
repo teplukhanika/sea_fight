@@ -6,33 +6,32 @@
 
 using namespace std;
 
-RegistrationManager::RegistrationManager() { players.reserve(100); }
+RegistrationManager::RegistrationManager() { registeredPlayers.reserve(100); }
 
-PlayerProfile* RegistrationManager::registerPlayer(const string& name) {
-    for (size_t i = 0; i < players.size(); i++) {
-        if (players[i].getName() == name) return &players[i];
-    }
-    players.push_back(PlayerProfile(name));
-    cout << "[Реєстрація]: Створено профіль '" << name << "'.\n";
-    return &players.back();
+PlayerProfile* RegistrationManager::registerOrLogin(const string& name) {
+    for (size_t i = 0; i < registeredPlayers.size(); i++)
+        if (registeredPlayers[i].getName() == name) return &registeredPlayers[i];
+    registeredPlayers.push_back(PlayerProfile(name));
+    cout << "[Реєстрація]: Створено новий профіль '" << name << "' (25 монет).\n";
+    return &registeredPlayers.back();
 }
 
 void RegistrationManager::sortAndPrintLeaderboard() {
-    sort(players.begin(), players.end(), [](const PlayerProfile& a, const PlayerProfile& b) {
+    sort(registeredPlayers.begin(), registeredPlayers.end(), [](const PlayerProfile& a, const PlayerProfile& b) {
         if (a.getWins() != b.getWins()) return a.getWins() > b.getWins();
         return a.getBalance() > b.getBalance();
         });
     cout << "\n--- ТАБЛИЦЯ ЛІДЕРІВ (Відсортовано за перемогами) ---\n";
-    for (size_t i = 0; i < players.size(); i++) {
+    for (size_t i = 0; i < registeredPlayers.size(); i++) {
         cout << i + 1 << ".";
-        players[i].display();
+        registeredPlayers[i].displayProfile();
     }
 }
 
 string RegistrationManager::saveAllToMemoryBuffer() const {
     stringstream ss;
-    for (size_t i = 0; i < players.size(); i++) {
-        ss << players[i].serialize() << "\n";
+    for (size_t i = 0; i < registeredPlayers.size(); i++) {
+        ss << registeredPlayers[i].serialize() << "\n";
     }
     return ss.str();
 }
@@ -45,7 +44,7 @@ bool RegistrationManager::saveToFile(const string& path) const {
     }
     out << saveAllToMemoryBuffer();
     if (!out) return false;
-    cout << "[Збереження]: Збережено профілів: " << players.size() << " -> " << path << "\n";
+    cout << "[Збереження]: Збережено профілів: " << registeredPlayers.size() << " -> " << path << "\n";
     return true;
 }
 
@@ -65,9 +64,9 @@ bool RegistrationManager::loadFromFile(const string& path) {
         if (PlayerProfile::deserialize(line, p)) loaded.push_back(p);
         else bad++;
     }
-    players = loaded;
-    players.reserve(100);
-    cout << "[Завантаження]: Відновлено профілів: " << players.size();
+    registeredPlayers = loaded;
+    registeredPlayers.reserve(100);
+    cout << "[Завантаження]: Відновлено профілів: " << registeredPlayers.size();
     if (bad > 0) cout << " (пропущено пошкоджених рядків: " << bad << ")";
     cout << "\n";
     return true;

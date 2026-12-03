@@ -5,12 +5,12 @@
 
 class RegistrationManager {
 private:
-	std::vector<PlayerProfile> players;
+	std::vector<PlayerProfile> registeredPlayers;
 
 public:
 	RegistrationManager();
 
-	PlayerProfile* registerPlayer(const std::string& name);
+	PlayerProfile* registerOrLogin(const std::string& name);
 
 	void sortAndPrintLeaderboard();
 

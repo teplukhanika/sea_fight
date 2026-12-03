@@ -1,7 +1,7 @@
 #pragma once
+#include "MapLayer.h"
 #include "FieldManager.h"
 #include "CombatManager.h"
-#include "AttackAction.h"
 #include "PlayerProfile.h"
 #include "BotController.h"
 
@@ -13,18 +13,17 @@ private:
     FieldManager field2;
     CombatManager combat;
     BotController& bot;
-    AttackAction* botAttack;
     int activeTurn;
 
 public:
-    BattleshipGameEngine(PlayerProfile* p1, PlayerProfile* p2, BotController& b, AttackAction* botAtk);
+    BattleshipGameEngine(PlayerProfile* p1, PlayerProfile* p2, BotController& b);
 
     FieldManager& getField1();
     FieldManager& getField2();
     CombatManager& getCombat();
 
     // true = кінець гри
-    bool executePlayerShot(AttackAction* attack, int x, int y);
+    bool executePlayerShot(int x, int y, MapLayer layer = MapLayer::WATER);
     bool executeBotTurn();
 
     int getActiveTurn() const;

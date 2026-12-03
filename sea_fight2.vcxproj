@@ -142,6 +142,8 @@
     <ClCompile Include="FleetPreset.cpp" />
     <ClCompile Include="GameModeManager.cpp" />
     <ClCompile Include="IBotStrategy.cpp" />
+    <ClCompile Include="ICombatObserver.cpp" />
+    <ClCompile Include="ITransactionCommand.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="MoveRecord.cpp" />
     <ClCompile Include="Player.cpp" />
@@ -149,11 +151,12 @@
     <ClCompile Include="RegistrationManager.cpp" />
     <ClCompile Include="SeaMine.cpp" />
     <ClCompile Include="ship.cpp" />
-    <ClCompile Include="ShopItem.cpp" />
+    <ClCompile Include="ShipFactory.cpp" />
     <ClInclude Include="BattleshipGameEngine.h" />
     <ClInclude Include="BotController.h" />
     <ClInclude Include="IBotStrategy.h" />
-    <ClInclude Include="ShopItem.h" />
+    <ClInclude Include="ICombatObserver.h" />
+    <ClInclude Include="ITransactionCommand.h" />
     <ClCompile Include="StoreManager.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -170,6 +173,7 @@
     <ClInclude Include="RegistrationManager.h" />
     <ClInclude Include="SeaMine.h" />
     <ClInclude Include="ship.h" />
+    <ClInclude Include="ShipFactory.h" />
     <ClInclude Include="StoreManager.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

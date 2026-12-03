@@ -3,16 +3,16 @@
 
 using namespace std;
 
-BattleshipGameEngine::BattleshipGameEngine(PlayerProfile* p1, PlayerProfile* p2, BotController& b, AttackAction* botAtk)
-    : player1(p1), player2(p2), bot(b), botAttack(botAtk), activeTurn(1) {
+BattleshipGameEngine::BattleshipGameEngine(PlayerProfile* p1, PlayerProfile* p2, BotController& b)
+    : player1(p1), player2(p2), bot(b), activeTurn(1) {
 }
 
 FieldManager& BattleshipGameEngine::getField1() { return field1; }
 FieldManager& BattleshipGameEngine::getField2() { return field2; }
 CombatManager& BattleshipGameEngine::getCombat() { return combat; }
 
-bool BattleshipGameEngine::executePlayerShot(AttackAction* attack, int x, int y) {
-    ShotResult res = combat.executeAttack(1, attack, field2, &field1, x, y);
+bool BattleshipGameEngine::executePlayerShot(int x, int y, MapLayer layer) {
+    ShotResult res = combat.performShot(player1->getName(), field2, &field1, x, y, layer);
 
     if (field2.areAllShipsDestroyed()) {
         cout << "\n**************************************************************\n";
@@ -31,7 +31,8 @@ bool BattleshipGameEngine::executePlayerShot(AttackAction* attack, int x, int y)
 
 bool BattleshipGameEngine::executeBotTurn() {
     pair<int, int> target = bot.makeMove();
-    ShotResult res = combat.executeAttack(2, botAttack, field1, &field2, target.first, target.second);
+    ShotResult res = combat.performShot(player2->getName(), field1, &field2,
+        target.first, target.second, MapLayer::WATER);
     bot.reportResult(target.first, target.second, res);
 
     if (field1.areAllShipsDestroyed()) {

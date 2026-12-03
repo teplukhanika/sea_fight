@@ -1,12 +1,23 @@
 ﻿#include <iostream>
-#include <vector>
-#include "RegistrationManager.h"
-#include "StoreManager.h"
-#include "AttackAction.h"
-#include "GameModeManager.h"
 #ifdef _WIN32
 #include <windows.h>
 #endif
+
+#include "ShipFactory.h"
+#include "FieldManager.h"
+
+#include "ICombatObserver.h"
+#include "CombatManager.h"
+#include "AttackAction.h"
+
+#include "IBotStrategy.h"
+#include "BotController.h"
+#include "BattleshipGameEngine.h"
+
+#include "RegistrationManager.h"
+#include "StoreManager.h"
+#include "ITransactionCommand.h"
+
 using namespace std;
 
 int main() {
@@ -15,79 +26,66 @@ int main() {
     SetConsoleOutputCP(65001);
 #endif
 
-
-    // 1. Реєстрація та магазин (Яна)
+    cout << "\n--- 1. Демонстрація патерна COMMAND (Магазин та керування мінами з Undo/Redo) ---\n";
     RegistrationManager reg;
-    PlayerProfile* profRoma = reg.registerPlayer("Рома");
-    PlayerProfile* profBot = reg.registerPlayer("Кібер-Адмірал");
-    reg.registerPlayer("Олексій");
+    PlayerProfile* roma = reg.registerOrLogin("Рома");
+    PlayerProfile* botProf = reg.registerOrLogin("ШІ-Флагман");
 
     StoreManager store;
-    store.buyItem(*profRoma, "Радар");
-    store.buyItem(*profRoma, "Міна");
-    store.buyItem(*profRoma, "Ремкомплект");
+    store.buyItem(*roma, "Міна");
+    store.buyItem(*roma, "Радар");
+    store.buyItem(*roma, "Авіаудар");
+    roma->displayProfile();
 
-    // 2. Демонстрація поліморфізму гравців (Нікіта): один масив Player* — різна поведінка
-    cout << "\n--- Поліморфна колекція гравців (vector<Player*>) ---\n";
-    vector<Player*> lobby;
-    lobby.push_back(new HumanPlayer(profRoma));
-    lobby.push_back(new EasyBotPlayer(nullptr));
-    lobby.push_back(new SmartBotPlayer(profBot));
-    for (size_t i = 0; i < lobby.size(); i++) lobby[i]->printInfo(); // віртуальні getPlayerType()/isBot()
-    for (size_t i = 0; i < lobby.size(); i++) delete lobby[i];      // віртуальний деструктор
-    lobby.clear();
+    cout << "-> Скасовуємо покупку Авіаудару (Undo) та перевіряємо баланс:\n";
+    store.undoLastAction();
+    roma->displayProfile();
 
-    // 3. Створення матчу PvE: менеджер сам створює потрібні типи гравців
-    GameModeManager match;
-    match.setupMatch(GameMode::PVE, profRoma, profBot, BotDifficulty::SMART);
+    // Strategy
+    LinearScanStrategy easyStrat;
+    CheckerboardStrategy mediumStrat;
+    SmartTargetHuntStrategy hardStrat;
+    BotController aiController(&easyStrat);
 
-    Player* p1 = match.getPlayer1();
-    Player* p2 = match.getPlayer2();
+    BattleshipGameEngine engine(roma, botProf, aiController);
 
-    // 4. Розстановка кораблів (Ніка)
-    cout << "\n--- Розстановка кораблів Гравця 1 (" << p1->getName() << ") ---\n";
-    p1->getField().placeShip(new Cruiser(), 1, 1, true);
-    p1->getField().placeShip(new MovingBoat(), 5, 5, true);
+    BattleLoggerObserver battleLogger;
+    ScoreBoardObserver scoreBoard;
+    engine.getCombat().subscribe(&battleLogger);
+    engine.getCombat().subscribe(&scoreBoard);
 
-    cout << "\n--- Розстановка кораблів Гравця 2 (" << p2->getName() << ") ---\n";
-    p2->getField().placeShip(new TankerShip(), 2, 2, true);
-    p2->getField().placeShip(new Submarine(), 4, 4, true);
-    p2->getField().placeShip(new AirDrone(), 7, 7, true);
+    cout << "\n--- 2. Демонстрація патерна FACTORY (Створення різнорівневих кораблів) ---\n";
+    engine.getField1().placeShip(ShipFactory::createShip(ShipType::CRUISER), 1, 1, true);
+    engine.getField1().placeShip(ShipFactory::createShip(ShipType::MOVING_BOAT), 5, 5, true);
 
-    // Поліморфне застосування предметів інвентарю (Яна)
-    profRoma->useItem("Міна", p1->getField(), p2->getField(), 0, 0);
-    profRoma->useItem("Радар", p1->getField(), p2->getField(), 2, 2);
+    engine.getField2().placeShip(ShipFactory::createShip(ShipType::TANKER), 2, 2, true);
+    engine.getField2().placeShip(ShipFactory::createShip(ShipType::SUBMARINE), 0, 0, true);
+    engine.getField2().placeShip(ShipFactory::createShip(ShipType::AIR_DRONE), 7, 7, true);
 
-    // 5. Планування різнотипних атак (Міша)
-    SingleShotAttack singleShot;
-    CrossVolleyAttack crossVolley;
-    DepthChargeAttack depthCharge;
-    AntiAirAttack antiAir;
+    store.executeCommand(new DeployMineCommand(*roma, engine.getField1(), 0, 0));
+    store.undoLastAction();
+    store.redoLastAction();
 
-    // queuePlannedMove є тільки в HumanPlayer -> безпечне приведення типу
-    if (HumanPlayer* human = dynamic_cast<HumanPlayer*>(p1)) {
-        human->queuePlannedMove(9, 9, &singleShot);  // промах -> хід переходить до бота
-        human->queuePlannedMove(2, 2, &crossVolley); // танкер
-        human->queuePlannedMove(4, 4, &depthCharge); // субмарина
-        human->queuePlannedMove(5, 4, &depthCharge);
-        human->queuePlannedMove(7, 7, &antiAir);     // дрон
-    }
+    FieldManager::printSideBySide(engine.getField1(), engine.getField2(), MapLayer::WATER);
 
-    // 6. Бій
-    cout << "\n--- СИМУЛЯЦІЯ ПОЛІМОРФНОГО БОЮ ---\n";
-    match.printStatus();
-    while (!match.executeNextTurn()) {
-        // цикл триває до перемоги однієї зі сторін (або ліміту ходів)
-    }
-    match.printStatus();
+    cout << "\n--- 3. Бойова симуляція (Патерни OBSERVER та STRATEGY у дії) ---\n";
+    engine.executePlayerShot(9, 9, MapLayer::WATER);       // промах
+    engine.executeBotTurn();                              // бот б'є у (0,0) — міна
 
-    FieldManager::printSideBySide(p1->getField(), p2->getField(), MapLayer::WATER);
+    aiController.setStrategy(&hardStrat);
 
-    // 7. Пошук, фільтрація, сортування, серіалізація
-    p2->getField().searchShipsByLayer(MapLayer::UNDERWATER);
-    match.getCombat().printFilteredHistory(true);
-    reg.sortAndPrintLeaderboard();
-    cout << "\n[Збереження стану профілів (Серіалізація)]:\n" << reg.saveAllToMemoryBuffer();
+    engine.executePlayerShot(2, 2, MapLayer::WATER);       // танкер
+    engine.executePlayerShot(3, 2, MapLayer::WATER);
+    engine.executePlayerShot(0, 0, MapLayer::UNDERWATER);  // субмарина
+    engine.executePlayerShot(1, 0, MapLayer::UNDERWATER);
+    engine.executePlayerShot(7, 7, MapLayer::AIR);         // дрон
+
+    FieldManager::printSideBySide(engine.getField1(), engine.getField2(), MapLayer::WATER);
+
+    scoreBoard.printScoreBoard();
+    battleLogger.printFullLog();
+    battleLogger.printFilteredLog(true);
+    roma->displayProfile();
 
     return 0;
 }

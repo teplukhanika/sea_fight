@@ -1,140 +1,47 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <ClCompile Include="CombatManager.cpp">
-      <Filter>Sourse Files</Filter>
-    </ClCompile>
-    <ClCompile Include="FieldManager.cpp">
-      <Filter>Sourse Files</Filter>
-    </ClCompile>
-    <ClCompile Include="GameModeManager.cpp">
-      <Filter>Sourse Files</Filter>
-    </ClCompile>
-    <ClCompile Include="PlayerProfile.cpp">
-      <Filter>Sourse Files</Filter>
-    </ClCompile>
-    <ClCompile Include="MoveRecord.cpp">
-      <Filter>Sourse Files</Filter>
-    </ClCompile>
-    <ClCompile Include="main.cpp">
-      <Filter>Sourse Files</Filter>
-    </ClCompile>
-    <ClCompile Include="ship.cpp">
-      <Filter>Sourse Files</Filter>
-    </ClCompile>
-    <ClCompile Include="StoreManager.cpp">
-      <Filter>Sourse Files</Filter>
-    </ClCompile>
-    <ClCompile Include="SeaMine.cpp">
-      <Filter>Sourse Files</Filter>
-    </ClCompile>
-    <ClCompile Include="FleetPreset.cpp">
-      <Filter>Sourse Files</Filter>
-    </ClCompile>
-    <ClCompile Include="BotAI.cpp">
-      <Filter>Sourse Files</Filter>
-    </ClCompile>
-    <ClCompile Include="RegistrationManager.cpp">
-      <Filter>Sourse Files</Filter>
-    </ClCompile>
-    <ClCompile Include="AttackAction.cpp">
-      <Filter>Sourse Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Player.cpp">
-      <Filter>Sourse Files</Filter>
-    </ClCompile>
-    <ClCompile Include="IBotStrategy.cpp">
-      <Filter>Sourse Files</Filter>
-    </ClCompile>
-    <ClCompile Include="ShopItem.cpp">
-      <Filter>Sourse Files</Filter>
-    </ClCompile>
-    <ClCompile Include="BotController.cpp">
-      <Filter>Sourse Files</Filter>
-    </ClCompile>
-    <ClCompile Include="BattleshipGameEngine.cpp">
-      <Filter>Sourse Files</Filter>
-    </ClCompile>
-  </ItemGroup>
-  <ItemGroup>
-    <ClInclude Include="GameModeManager.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="CombatManager.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="FieldManager.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="MoveRecord.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="ship.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="PlayerProfile.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="StoreManager.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="MapLayer.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="SeaMine.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="FleetPreset.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
+    <ClCompile Include="AttackAction.cpp" />
+    <ClCompile Include="BotAI.cpp" />
     <ClCompile Include="CombatManager.cpp" />
     <ClCompile Include="FieldManager.cpp" />
+    <ClCompile Include="FleetPreset.cpp" />
     <ClCompile Include="GameModeManager.cpp" />
+    <ClCompile Include="ICombatObserver.cpp" />
+    <ClCompile Include="ITransactionCommand.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="MoveRecord.cpp" />
+    <ClCompile Include="Player.cpp" />
     <ClCompile Include="PlayerProfile.cpp" />
+    <ClCompile Include="RegistrationManager.cpp" />
+    <ClCompile Include="SeaMine.cpp" />
     <ClCompile Include="ship.cpp" />
+    <ClCompile Include="ShipFactory.cpp" />
     <ClCompile Include="StoreManager.cpp" />
-    <ClInclude Include="BotAI.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="RegistrationManager.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="AttackAction.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Player.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="IBotStrategy.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="ShopItem.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="BotController.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="BattleshipGameEngine.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
+    <ClCompile Include="BattleshipGameEngine.cpp" />
+    <ClCompile Include="BotController.cpp" />
+    <ClCompile Include="IBotStrategy.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="ICombatObserver.h" />
+    <ClInclude Include="ITransactionCommand.h" />
+    <ClInclude Include="AttackAction.h" />
+    <ClInclude Include="BotAI.h" />
     <ClInclude Include="CombatManager.h" />
+    <ClInclude Include="FleetPreset.h" />
+    <ClInclude Include="MapLayer.h" />
     <ClInclude Include="MoveRecord.h" />
     <ClInclude Include="FieldManager.h" />
     <ClInclude Include="GameModeManager.h" />
+    <ClInclude Include="Player.h" />
     <ClInclude Include="PlayerProfile.h" />
+    <ClInclude Include="RegistrationManager.h" />
+    <ClInclude Include="SeaMine.h" />
     <ClInclude Include="ship.h" />
+    <ClInclude Include="ShipFactory.h" />
     <ClInclude Include="StoreManager.h" />
-  </ItemGroup>
-  <ItemGroup>
-    <Filter Include="Sourse Files">
-      <UniqueIdentifier>{b8555bea-9d11-405c-a147-41db98e4ed5b}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Header Files">
-      <UniqueIdentifier>{783e44fa-0543-4657-b232-f3da0c4a612e}</UniqueIdentifier>
-    </Filter>
+    <ClInclude Include="BattleshipGameEngine.h" />
+    <ClInclude Include="BotController.h" />
+    <ClInclude Include="IBotStrategy.h" />
   </ItemGroup>
 </Project>

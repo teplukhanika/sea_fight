@@ -6,44 +6,22 @@
 
 using namespace std;
 
-PlayerProfile::PlayerProfile(const string& playerName, int startCoins, int w, int l)
-    : name(playerName), coins(startCoins), wins(w), losses(l) {
-}
-
-PlayerProfile::PlayerProfile(const PlayerProfile& other)
-    : name(other.name), coins(other.coins), wins(other.wins), losses(other.losses) {
-    for (size_t i = 0; i < other.inventory.size(); i++) {
-        inventory.push_back(other.inventory[i]->clone());
-    }
-}
-
-PlayerProfile& PlayerProfile::operator=(const PlayerProfile& other) {
-    if (this != &other) {
-        for (size_t i = 0; i < inventory.size(); i++) delete inventory[i];
-        inventory.clear();
-        name = other.name;
-        coins = other.coins;
-        wins = other.wins;
-        losses = other.losses;
-        for (size_t i = 0; i < other.inventory.size(); i++) {
-            inventory.push_back(other.inventory[i]->clone());
-        }
-    }
-    return *this;
-}
-
-PlayerProfile::~PlayerProfile() {
-    for (size_t i = 0; i < inventory.size(); i++) delete inventory[i];
+PlayerProfile::PlayerProfile(const string& playerName)
+    : name(playerName), rank("Курсант"), coins(25), wins(0), losses(0) {
 }
 
 string PlayerProfile::getName() const { return name; }
 int PlayerProfile::getBalance() const { return coins; }
 int PlayerProfile::getWins() const { return wins; }
-int PlayerProfile::getLosses() const { return losses; }
 
 
 
-void PlayerProfile::recordWin() { wins++; coins += 10; }
+void PlayerProfile::recordWin() { 
+    wins++; 
+    coins += 10; 
+    rank = (wins >= 2) ? "Капітан" : "Лейтенант";
+}
+
 void PlayerProfile::recordLoss() { losses++; coins += 2; }
 
 bool PlayerProfile::spendCoins(int amount) {
@@ -55,28 +33,34 @@ bool PlayerProfile::spendCoins(int amount) {
     return false;
 }
 
-void PlayerProfile::addItem(ShopItem* item) { inventory.push_back(item); }
+void PlayerProfile::refundCoins(int amount) { coins += amount; }
 
-bool PlayerProfile::useItem(const string& itemName, FieldManager& ownField, FieldManager& enemyField, int x, int y) {
-    for (size_t i = 0; i < inventory.size(); i++) {
-        if (inventory[i]->getName() == itemName) {
-            inventory[i]->applyEffect(ownField, enemyField, x, y);
-            delete inventory[i];
-            inventory.erase(inventory.begin() + i);
-            return true;
-        }
+void PlayerProfile::addItem(const string& item, int qty) { inventory[item] += qty; }
+
+bool PlayerProfile::removeItem(const string& item, int qty) {
+    if (inventory[item] >= qty) {
+        inventory[item] -= qty;
+        if (inventory[item] == 0) inventory.erase(item);
+        return true;
     }
     return false;
 }
 
+void PlayerProfile::displayProfile() const {
+    cout << "\n|^^^^ ПРОФІЛЬ: " << name << " [" << rank << "] | Монет: " << coins
+        << " | Перемог: " << wins << " ^^^^|\n";
+    if (inventory.empty()) cout << "  Інвентар порожній\n";
+    for (const auto& kv : inventory) cout << "  - " << kv.first << ": " << kv.second << " шт.\n";
+}
+
 string PlayerProfile::serialize() const {
     string items;
-    for (size_t i = 0; i < inventory.size(); i++) {
-        if (i > 0) items += ",";
-        items += inventory[i]->getName();
+    for (const auto& kv : inventory) {
+        if (!items.empty()) items += ",";
+        items += kv.first + ":" + to_string(kv.second);
     }
     return name + ";" + to_string(coins) + ";" + to_string(wins) + ";" +
-        to_string(losses) + ";" + items;
+        to_string(losses) + ";" + rank + ";" + items;
 }
 
 bool PlayerProfile::deserialize(const string& line, PlayerProfile& out) {
@@ -85,33 +69,32 @@ bool PlayerProfile::deserialize(const string& line, PlayerProfile& out) {
     string token;
     while (getline(ss, token, ';')) parts.push_back(token);
     if (!line.empty() && line.back() == ';') parts.push_back("");
-    if (parts.size() < 4 || parts[0].empty()) return false;
+    if (parts.size() < 5 || parts[0].empty()) return false;
 
-    int c, w, l;
+    PlayerProfile result(parts[0]);
     try {
-        c = stoi(parts[1]);
-        w = stoi(parts[2]);
-        l = stoi(parts[3]);
+        result.coins = stoi(parts[1]);
+        result.wins = stoi(parts[2]);
+        result.losses = stoi(parts[3]);
     }
     catch (...) {
         return false;
     }
+    result.rank = parts[4];
 
-    PlayerProfile result(parts[0], c, w, l);
-    if (parts.size() >= 5 && !parts[4].empty()) {
-        stringstream is(parts[4]);
-        string itemName;
-        while (getline(is, itemName, ',')) {
-            ShopItem* item = createShopItem(itemName);
-            if (item) result.addItem(item);
+    if (parts.size() >= 6 && !parts[5].empty()) {
+        stringstream is(parts[5]);
+        string entry;
+        while (getline(is, entry, ',')) {
+            size_t pos = entry.rfind(':');
+            if (pos == string::npos || pos == 0) continue;
+            try {
+                int qty = stoi(entry.substr(pos + 1));
+                if (qty > 0) result.inventory[entry.substr(0, pos)] = qty;
+            }
+            catch (...) {}
         }
     }
     out = result;
     return true;
-}
-
-void PlayerProfile::display() const {
-    cout << "  Гравець: " << left << setw(14) << name << " | Монет: " << setw(3) << coins
-        << " | Перемог: " << wins << " | Поразок: " << losses
-        << " | Предметів: " << inventory.size() << "\n";
 }
