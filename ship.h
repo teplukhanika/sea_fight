@@ -13,6 +13,7 @@ protected:
     string name;
     int size;
     int hits;
+    int armor;
     int startX;
     int startY;
     bool isHorizontal;
@@ -27,6 +28,8 @@ public:
     string getName() const;
     int getSize() const;
     int getHits() const;
+    int getArmor() const;
+    void setArmor(int extraArmor);
     int getRemainingHP() const;
     int getStartX() const;
     int getStartY() const;
