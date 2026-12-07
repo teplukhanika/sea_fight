@@ -8,6 +8,7 @@ Ship::Ship(string shipName, int shipSize, MapLayer shipLayer) {
     name = shipName;
     size = shipSize;
     hits = 0;
+	armor = 0;
     startX = 0;
     startY = 0;
     isHorizontal = true;
@@ -33,6 +34,21 @@ int Ship::getHits() const {
     return hits;
 }
 
+int Ship::getArmor() const {
+    return armor; 
+}
+
+void Ship::setArmor(int extraArmor) { 
+    armor = (extraArmor > 0) ? extraArmor : 0;
+}
+
+void Ship::hit() {
+    if (armor > 0) {
+        armor--;
+        return;
+    }
+    if (hits < size) hits++;
+}
 int Ship::getRemainingHP() const {
     return size - hits;
 }
@@ -51,13 +67,6 @@ bool Ship::getIsHorizontal() const {
 
 MapLayer Ship::getLayer() const {
     return layer;
-}
-
-
-void Ship::hit() {
-    if (hits < size) {
-        hits++;
-    }
 }
 
 bool Ship::repairOneDeck() {
