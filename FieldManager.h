@@ -27,6 +27,7 @@ public:
     void autoPlaceFleet(const FleetPreset& preset, int seedOffset = 0);
     bool placeMine(int x, int y, MapLayer layer = MapLayer::WATER);
 
+    void deployFleet(const IFleetFactory& factory, int offset = 0);
     void deployFactoryFleet(int offset = 0);
     void removeMine(int x, int y, MapLayer layer = MapLayer::WATER);
 

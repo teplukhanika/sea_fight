@@ -96,9 +96,8 @@ void FieldManager::autoPlaceFleet(const FleetPreset& preset, int seedOffset) {
     cout << "[FieldManager]: Автоматично розставлено поліморфну ескадру '" << preset.getPresetName() << "'.\n";
 }
 
-//новий
-void FieldManager::deployFactoryFleet(int offset) {
-    vector<Ship*> fleet = ShipFactory::createStandardFleet();
+void FieldManager::deployFleet(const IFleetFactory& factory, int offset) {
+    vector<Ship*> fleet = factory.createFleet();
     int coords[5][3] = {
         { 1, (1 + offset) % 7, 1 },
         { 5, (2 + offset) % 7, 1 },
@@ -107,16 +106,28 @@ void FieldManager::deployFactoryFleet(int offset) {
         { 8, (8 + offset) % 9, 1 }
     };
     for (size_t i = 0; i < fleet.size(); i++) {
-        if (!placeShip(fleet[i], coords[i][0], coords[i][1], coords[i][2] == 1)) {
-            Ship* s = ShipFactory::createShip(static_cast<ShipType>(i));
-            bool done = false;
-            for (int y = 0; y < SIZE && !done; y++) {
-                for (int x = 0; x < SIZE && !done; x++) {
-                    done = placeShip(s, x, y, true);
+        Ship* s = fleet[i];
+        Ship* backup = s->clone();
+        backup->setArmor(s->getArmor());
+        bool placed = placeShip(s, coords[i % 5][0], coords[i % 5][1], coords[i % 5][2] == 1);
+        if (!placed) {
+            for (int y = 0; y < SIZE && !placed; y++) {
+                for (int x = 0; x < SIZE && !placed; x++) {
+                    Ship* retry = backup->clone();
+                    retry->setArmor(backup->getArmor());
+                    placed = placeShip(retry, x, y, true);
                 }
             }
         }
+        delete backup;
     }
+    factory.equipFieldDefense(*this);
+    cout << "[FieldManager]: Розгорнуто '" << factory.getDifficultyName() << "'.\n";
+}
+
+void FieldManager::deployFactoryFleet(int offset) {
+    StandardFleetFactory defaultFactory;
+    deployFleet(defaultFactory, offset);
 }
 
 bool FieldManager::placeMine(int x, int y, MapLayer layer) {
@@ -211,18 +222,26 @@ int FieldManager::shoot(int x, int y, MapLayer layer, Ship** outDestroyed, Field
     }
 
     if (cell != '~' && cell != '*' && cell != 'X') {
-        grid[l][y][x] = 'X';
         for (size_t i = 0; i < ships.size(); i++) {
             if (ships[i]->occupies(x, y, layer)) {
+                int prevHits = ships[i]->getHits();
                 ships[i]->hit();
+                if (ships[i]->getHits() == prevHits) {
+                    cout << "[Броня]: Броня корабля '" << ships[i]->getName()
+                        << "' поглинула удар! Залишилось броні: "
+                        << ships[i]->getArmor() << "\n";
+                    return 1;
+                }
+                grid[l][y][x] = 'X';
                 if (ships[i]->isDestroyed()) {
                     if (outDestroyed) *outDestroyed = ships[i];
-                    ships[i]->onDestroy(*this, attackerField); // Поліморфна дія при знищенні!
+                    ships[i]->onDestroy(*this, attackerField);
                     return 2;
                 }
                 return 1;
             }
         }
+        grid[l][y][x] = 'X';
         return 1;
     }
     else if (cell == '~') {
