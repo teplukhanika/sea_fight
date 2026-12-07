@@ -1,8 +1,11 @@
 #pragma once
 #include <vector>
+#include <string>
 #include "Ship.h"
 
 using namespace std;
+
+class FieldManager;
 
 enum class ShipType {
     CRUISER,
